@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alpha Discovery · Performance</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5ef;color:#143532;font:16px/1.5 system-ui;font-variant-numeric:tabular-nums}main{max-width:830px;margin:auto;padding:32px 18px}header,footer,.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{font-size:18px;font-weight:750;margin-bottom:30px}small,footer{color:#526764;font-size:13px}header span{font-size:12px;background:#dee7db;padding:6px 12px;border-radius:20px}section{background:white;border:1px solid #dce4dc;border-radius:22px;padding:clamp(17px,4vw,32px);margin:14px 0}h1,h2,p{margin:0 0 8px}h1{font-size:clamp(24px,5vw,36px);letter-spacing:-1px}h2{font-size:20px}.hero{color:white;background:#103a36}.hero small{color:#bfdbcc}.hero b{font-size:clamp(40px,8vw,66px);line-height:1.25}p{max-width:64ch}.bar{height:14px;background:#eff3ef;position:relative;border-radius:4px}.bar:before{content:"";position:absolute;left:50%;height:100%;border-left:1px solid #607771}.bar i{position:absolute;height:100%;border-radius:3px}.line{display:grid;grid-template-columns:62px 1fr 74px;align-items:center;gap:10px;margin:17px 0}.line b{text-align:right}select{padding:8px 13px;border-radius:9px;font:inherit;background:white;color:inherit}footer{margin:22px 0}summary{cursor:pointer}details p{font-size:14px;margin-top:10px}
+</style>
+<main><header>◩ &nbsp; Alpha Discovery <span>Research · Paper only</span></header>
+<section class="hero"><small>FORWARD TEST</small><h1 id="status"></h1><p id="live"></p></section>
+<section><div class="flex"><h2>Historical test</h2><select id="year" aria-label="Test period"></select></div>
+<small>Average return per pick over 20 trading days</small><div id="values" class="flex" style="margin:20px 0"></div>
+<div id="chart"></div><p id="note"></p><p id="risk"></p><small id="dates"></small></section>
+<details><summary>How to read this</summary><p>The reference model learned from real historical data through 2022. Each qualifying company filing is one opportunity. We deduct an estimated 0.12% per round trip. Picks overlap, so these averages cannot be added up as an account return. The 2026 sample uses a different set of eligible companies and covers part of the year.</p><p>Forward results only include predictions logged before the outcome. This page updates when a new report is published. No live orders or investment recommendations.</p></details><footer id="stamp"></footer></main>
+<script>
+const d={"version": "adc7af1923", "asof": "2026-12-26", "forward": {"selected": 0, "positive": 0, "mean_net": null}, "events": 0, "end": "2026-10-28", "years": [{"year": 2023, "n": 2113, "picks": 162, "avg": 0.0333369634233416, "win": 0.5370370370370371, "universe": -0.0008930653529507, "risk": 0.0590926358046791, "kept": 54}, {"year": 2024, "n": 2096, "picks": 86, "avg": -0.0121586604511326, "win": 0.3837209302325581, "universe": 0.0142180945902473, "risk": -0.0152944257238965, "kept": 14}, {"year": 2025, "n": 2140, "picks": 195, "avg": 0.0327380986848163, "win": 0.5897435897435898, "universe": 0.0134376469664187, "risk": 0.0355732173495049, "kept": 68}, {"year": 2026, "n": 1260, "picks": 58, "avg": -0.0112104674261731, "win": 0.4655172413793103, "universe": -0.0001070263157139, "risk": -0.0014172526100485, "kept": 22}]}, el=id=>document.getElementById(id), pct=n=>(n>0?'+':'')+(n*100).toFixed(2)+'%', f=d.forward;
+el('status').textContent=f.selected?pct(f.mean_net)+' per completed pick':'Waiting for completed picks';
+el('live').textContent=d.events+' events logged · '+f.selected+' completed picks';
+el('stamp').textContent='Reference model '+d.version+' · Journal checked '+d.asof;
+const sel=el('year');for(const r of d.years.slice().reverse())sel.add(new Option(r.year===2026?'2026 YTD':r.year,r.year));
+function show(){
+const r=d.years.find(row=>row.year==sel.value);
+el('values').innerHTML=[['Per pick',pct(r.avg)],['Picks',r.picks],['Profitable',(r.win*100).toFixed(1)+'%']].map(([key,v])=>'<div><small>'+key+'</small><br><b style="font-size:26px">'+v+'</b></div>').join('');
+el('chart').innerHTML=d.years.map(t=>{let w=Math.abs(t.avg)*1200;return '<div class="line"><span>'+t.year+(t.year===2026?'*':'')+'</span><div class="bar"><i style="width:'+w+'%;left:'+(t.avg<0?50-w:50)+'%;background:'+(t.avg<0?'#c1553b':'#17836c')+'"></i></div><b>'+pct(t.avg)+'</b></div>'}).join('');
+el('note').textContent='All '+r.n.toLocaleString('en-US')+' eligible events averaged '+pct(r.universe)+' over the same holding period.';
+el('risk').textContent='Experimental risk filter · '+r.kept+' picks averaging '+pct(r.risk)+'.';
+el('dates').textContent='* Partial year. Last recorded exit '+d.end+'.';
+}sel.onchange=show;show()
+</script></html>
